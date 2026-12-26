@@ -452,7 +452,9 @@ def test_az_writing_a_large_blob_holds_a_few_chunks(az_server, az_api_server):
     piece = bytes(range(256)) * (MIB // 256)
     peak, _ = _traced(lambda: _write_in_pieces(path / "up.bin", piece))
     assert state.discarded["up.bin"] == (BIG, hashlib.md5(piece * 32).hexdigest())
-    assert peak < 12 * MIB, peak / MIB
+    # Three 4 MiB blocks can be live at once, so the bound is four of them:
+    # still half of what holding the whole blob would take.
+    assert peak < 16 * MIB, peak / MIB
     blocks = [
         target
         for method, target in state.requests
