@@ -260,6 +260,8 @@ the matching path of this package, on `backend`: a `BaseS3Backend`, `BaseGSBacke
 `BaseAZBackend` used as it is by the path it is given to and by the paths derived from it
 on the same bucket; without one, the
 default backend of the process (`s3:`, `gs:`) or of the account in the authority (`az:`).
+An Azure backend given to a path is not checked against the account a URL names (an
+account can be reached under another host): requests go where the backend points.
 
 - `s3://bucket/key`, `gs://bucket/key`: `bucket` is the host. `az://account/container/key`:
   `account` is the host and `container` the first segment; `az://account` is a directory
