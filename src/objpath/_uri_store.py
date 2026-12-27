@@ -102,9 +102,11 @@ class ObjectStoreURIPath(DelegatingURIPath):
         if callable(ignore_error):
 
             def on_error(error, path=None):
-                return ignore_error(
-                    error, self if path is None else self._from_core(path)
-                )
+                shown = self if path is None else self._from_core(path)
+                named = getattr(error, "filename", None)
+                if named == str(self._core_path if path is None else path):
+                    error.filename = str(shown)
+                return ignore_error(error, shown)
 
         with self._delegated():
             return self._core_path.rm(

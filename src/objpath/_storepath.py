@@ -10,6 +10,7 @@ import typing as _ty
 import urllib.parse as _urlparse
 
 from pathapi import FileStat, Path, Pathname
+from pathapi.http import os_error
 from pathapi.providers import TreePath, check_follow, copy_error_predicate
 
 from ._keys import (
@@ -314,7 +315,7 @@ class ObjectStorePath(TreePath):
         "directory", and none means there is nothing here."""
         if self._has_prefix(self.key):
             return FileStat(is_dir=True)
-        raise FileNotFoundError(self)
+        raise os_error(FileNotFoundError, self)
 
     def _holds_keys(self, key: str) -> bool:
         """Whether any key lies under the prefix `key/`: a write or rename
@@ -334,7 +335,7 @@ class ObjectStorePath(TreePath):
         except FileNotFoundError:
             pass
         else:
-            raise FileExistsError(self)
+            raise os_error(FileExistsError, self)
         self._put_marker(f"{self.key}/")
 
     def unlink(self, missing_ok=False):
@@ -396,7 +397,11 @@ class ObjectStorePath(TreePath):
             return bool(ignore_error)
 
         if not self.key:
-            error = PermissionError(f"recursive {self._TOP} delete is not enabled")
+            error = PermissionError(
+                _errno.EACCES,
+                f"recursive {self._TOP} delete is not enabled",
+                str(self),
+            )
             if not on_error(error):
                 raise error
             return
@@ -439,7 +444,7 @@ class ObjectStorePath(TreePath):
         if not keys:
             if missing_ok:
                 return
-            error = FileNotFoundError(self)
+            error = os_error(FileNotFoundError, self)
             if not on_error(error):
                 raise error
             return
@@ -551,9 +556,9 @@ class ObjectStorePath(TreePath):
             target_stat = None
         if target_stat is not None:
             if _stat.S_ISDIR(target_stat.st_mode):
-                raise IsADirectoryError(target)
+                raise os_error(IsADirectoryError, target)
             if not overwrite:
-                raise FileExistsError(target)
+                raise os_error(FileExistsError, target)
         size = src_stat.st_size
         if not self._copy_object(target, size):
             return False

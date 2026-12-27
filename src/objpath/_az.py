@@ -8,6 +8,7 @@ import typing as _ty
 
 from pathapi import FileStat
 from pathapi import providers as _providers
+from pathapi.http import os_error
 
 from . import _failures
 from ._az_backend import (
@@ -350,7 +351,7 @@ class AZPath(ObjectStorePath):
         if mode not in ("w", "x"):
             raise NotImplementedError(f"open(mode={mode!r})")
         if mode == "x" and self.exists():
-            raise FileExistsError(self)
+            raise os_error(FileExistsError, self)
         if not self.key:
             raise IsADirectoryError(_errno.EISDIR, "Is a directory", str(self))
         if mode == "w" and self._holds_keys(self.key):
@@ -523,7 +524,7 @@ class AZPath(ObjectStorePath):
             dest_blob_client = self._container.get_blob_client(dest_key)
             copy_props = dest_blob_client.get_blob_properties()
         if _copy_status(copy_props) != "success":
-            raise OSError(f"Copy failed: {self} -> {dest}")
+            raise OSError(_errno.EIO, f"Copy failed: {self} -> {dest}", str(self))
 
     def _rename_copy(self, props, dest: "AZPath", dest_key: str) -> None:
         with translate_errors(self):

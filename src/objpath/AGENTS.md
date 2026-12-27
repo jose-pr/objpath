@@ -296,6 +296,13 @@ credential). They reach `exists()` and `walk(on_error=)` as `OSError`. An except
 not a reply or a connection failure (a missing SDK, bad credentials, a bug) propagates as
 itself.
 
+The refusals a path makes itself carry `errno`, `strerror` and `filename` too: a missing path
+(`ENOENT`), `mkdir()` and `open("x")` of what exists and `copy()` onto an existing object
+(`EEXIST`), a directory where an object is meant (`EISDIR`), `rmdir()` of an object
+(`ENOTDIR`) or of a prefix that is not empty (`ENOTEMPTY`), removing a bucket or container
+(`EACCES`). `filename` is the path as `str()` shows it (the target's where the target is
+refused), so a URI's password is not in it.
+
 - `ObjectChangedError` (`errno.ESTALE`, `EIO` where the platform has none): the object a
   stream was reading was replaced.
 - `UnreachableKeysError` (`errno.EINVAL`): a copy or removal of a prefix was refused because

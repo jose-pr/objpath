@@ -6,6 +6,7 @@ import typing as _ty
 
 from pathapi import FileStat
 from pathapi import providers as _providers
+from pathapi.http import os_error
 
 from . import _failures
 from ._gs_backend import UNSET, BaseGSBackend, GSBackend, _default_backend
@@ -264,7 +265,7 @@ class GSPath(ObjectStorePath):
         if mode not in ("w", "x"):
             raise NotImplementedError(f"open(mode={mode!r})")
         if mode == "x" and self.exists():
-            raise FileExistsError(self)
+            raise os_error(FileExistsError, self)
         if not self.key:
             raise IsADirectoryError(_errno.EISDIR, "Is a directory", str(self))
         if mode == "w" and self._holds_keys(self.key):

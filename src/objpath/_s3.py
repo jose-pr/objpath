@@ -8,6 +8,7 @@ import typing as _ty
 
 from pathapi import FileStat
 from pathapi import providers as _providers
+from pathapi.http import os_error
 
 from ._s3_backend import BaseS3Backend, S3Backend, _default_backend
 from ._s3_errors import (
@@ -292,7 +293,7 @@ class S3Path(ObjectStorePath):
         if mode not in ("w", "x"):
             raise NotImplementedError(f"open(mode={mode!r})")
         if mode == "x" and self.exists():
-            raise FileExistsError(self)
+            raise os_error(FileExistsError, self)
         if not self.key:
             raise IsADirectoryError(_errno.EISDIR, "Is a directory", str(self))
         if mode == "w" and self._holds_keys(self.key):

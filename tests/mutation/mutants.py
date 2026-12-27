@@ -174,8 +174,8 @@ mutant(
 mutant(
     "store-bucket-root-is-removed-recursively",
     "_storepath.py",
-    '        if not self.key:\n            error = PermissionError(f"recursive {self._TOP} delete is not enabled")',
-    '        if False:\n            error = PermissionError(f"recursive {self._TOP} delete is not enabled")',
+    "        if not self.key:\n            error = PermissionError(\n                _errno.EACCES,",
+    "        if False:\n            error = PermissionError(\n                _errno.EACCES,",
     "tests/test_s3.py::test_rm_recursive_root_guard",
     "rm(recursive=True) of a bucket root empties the bucket",
 )
@@ -394,8 +394,8 @@ mutant(
 mutant(
     "uri-callback-gets-the-core-path",
     "_uri_store.py",
-    "                return ignore_error(\n                    error, self if path is None else self._from_core(path)\n                )\n",
-    "                return ignore_error(\n                    error, self if path is None else path\n                )\n",
+    "            shown = self if path is None else self._from_core(path)\n",
+    "            shown = self if path is None else path\n",
     "tests/test_uri_s3.py::test_rm_offers_the_uri_path_of_each_key_the_store_refuses",
     "rm() offers the path of the core class to the caller's callback",
 )

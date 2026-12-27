@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The errors a path raises itself carry `errno`, `strerror` and `filename`**,
+  where all three were `None`: `stat()`, `unlink()`, `checksum()`, `rename()` and
+  `rm(recursive=True)` of a missing path (`ENOENT`), `mkdir()` and `open("x")` of what
+  exists and `copy()` onto an existing object (`EEXIST`), `copy()` onto a directory
+  (`EISDIR`), `rm(recursive=True)` of a bucket or container (`EACCES`) and an Azure copy
+  the service reports as failed (`EIO`). `filename` is the path as `str()` shows it, the
+  target's where the target is refused; the exception types are the same. `str(error)`
+  is the usual `[Errno 2] No such file or directory: 's3://bucket/key'` where it was the
+  URL alone, and `error.args[0]` is the number: code that read the path from either reads
+  `error.filename`.
+
 ## [0.1.1] - 2026-10-17
 
 ### Added
