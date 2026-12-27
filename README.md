@@ -42,6 +42,9 @@ provides the `s3:`, `gs:` and `az:` schemes. It is documented at
 - **The `s3:`, `gs:` and `az:` schemes** for `uripath`: `URIPath("s3://data/reports")` is
   an `S3URIPath` that delegates to an `S3Path`.
 
+`gs:` and `az:` are tested with the real SDKs against local fakes, not against Google
+Cloud or Azure.
+
 ## Installation
 
 ```bash
